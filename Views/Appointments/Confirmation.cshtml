@@ -1,0 +1,20 @@
+@model Appointment
+@{
+  ViewData["Title"] = "Appointment confirmed";
+  var doctor = ClinicStore.FindDoctor(Model.DoctorId);
+  var location = ClinicStore.FindLocation(Model.LocationId);
+}
+<section class="page-head"><div class="wrap"><h1>Your appointment is booked</h1></div></section>
+<div class="wrap block">
+  <div class="card summary">
+    <p class="ref">Reference <strong>@Model.Reference</strong></p>
+    <dl>
+      <dt>Patient</dt><dd>@Model.PatientName, @Model.Age</dd>
+      <dt>Doctor</dt><dd>@doctor?.Name (@Model.Department)</dd>
+      <dt>When</dt><dd>@Model.Date.ToString("dddd, d MMMM yyyy") at @Model.Time.ToString("hh:mm tt")</dd>
+      <dt>Where</dt><dd>Geri Care @location?.Name — @location?.Address</dd>
+    </dl>
+    <p>Please bring this reference with you. To change or cancel, call <a href="tel:+919944459444">+91 99444 59444</a>.</p>
+    <a class="btn" href="/">Back to home</a>
+  </div>
+</div>

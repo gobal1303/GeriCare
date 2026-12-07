@@ -1,0 +1,45 @@
+@{ ViewData["Title"] = "India's 1st Multi-Speciality Hospital for Seniors"; }
+<section class="hero">
+  <div class="wrap">
+    <h1>India's 1st multi-speciality hospital for senior citizens</h1>
+    <p>100+ super specialist doctors and 15+ geriatricians work together on one coordinated care plan, so you don't have to go from one consultation to the next.</p>
+    <a class="btn btn-light" href="/Appointments/Book">Book an Appointment</a>
+  </div>
+</section>
+
+<section id="doctors" class="wrap block">
+  <h2>Meet our doctors</h2>
+  <div class="grid">
+    @foreach (var d in ClinicStore.Doctors)
+    {
+      <article class="card">
+        <h3>@d.Name</h3>
+        <p>@d.Title</p>
+        <a class="btn btn-sm" href="/Appointments/Book?doctorId=@d.Id">Book Appointment</a>
+      </article>
+    }
+  </div>
+</section>
+
+<section id="departments" class="soft">
+  <div class="wrap block">
+    <h2>Our departments</h2>
+    <ul class="chips">
+      @foreach (var dep in ClinicStore.Departments) { <li>@dep</li> }
+    </ul>
+  </div>
+</section>
+
+<section id="locations" class="wrap block">
+  <h2>Our locations</h2>
+  <div class="grid two">
+    @foreach (var l in ClinicStore.Locations)
+    {
+      <article class="card">
+        <h3>@l.Name</h3>
+        <p>@l.Address</p>
+        <a class="btn btn-sm" href="/Appointments/Book">Book at @l.Name</a>
+      </article>
+    }
+  </div>
+</section>

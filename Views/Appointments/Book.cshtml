@@ -1,0 +1,77 @@
+@model BookingForm
+@{ ViewData["Title"] = "Book an Appointment"; }
+<section class="page-head"><div class="wrap"><h1>Book an Appointment</h1></div></section>
+
+<div class="wrap block">
+  <form asp-action="Book" method="post" class="form" novalidate>
+    <div asp-validation-summary="ModelOnly" class="error"></div>
+
+    <label>Hospital
+      <select asp-for="LocationId" asp-items="new SelectList(ClinicStore.Locations, nameof(Location.Id), nameof(Location.Name))"><option value="">Select hospital</option></select>
+      <span asp-validation-for="LocationId" class="error"></span>
+    </label>
+
+    <label>Department
+      <select asp-for="Department" asp-items="new SelectList(ClinicStore.Departments)"><option value="">Select department</option></select>
+      <span asp-validation-for="Department" class="error"></span>
+    </label>
+
+    <label>Doctor
+      <select asp-for="DoctorId" asp-items="new SelectList(ClinicStore.Doctors, nameof(Doctor.Id), nameof(Doctor.Name))"><option value="">Select doctor</option></select>
+      <span asp-validation-for="DoctorId" class="error"></span>
+    </label>
+
+    <div class="row">
+      <label>Date
+        <input asp-for="Date" min="@ClinicStore.Today.ToString("yyyy-MM-dd")" max="@ClinicStore.Today.AddDays(60).ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="Date" class="error"></span>
+      </label>
+      <label>Time
+        <select name="Time" id="Time" data-selected="@Model.Time?.ToString("HH:mm")"><option value="">Select doctor and date first</option></select>
+        <span asp-validation-for="Time" class="error"></span>
+      </label>
+    </div>
+
+    <label>Patient name
+      <input asp-for="PatientName" autocomplete="name" />
+      <span asp-validation-for="PatientName" class="error"></span>
+    </label>
+
+    <div class="row">
+      <label>Age
+        <input asp-for="Age" type="number" inputmode="numeric" />
+        <span asp-validation-for="Age" class="error"></span>
+      </label>
+      <label>Mobile number
+        <input asp-for="Phone" type="tel" autocomplete="tel" placeholder="9944459444" />
+        <span asp-validation-for="Phone" class="error"></span>
+      </label>
+    </div>
+
+    <label>Health concerns (optional)
+      <textarea asp-for="Notes" rows="3"></textarea>
+    </label>
+
+    <button class="btn" type="submit">Confirm appointment</button>
+  </form>
+</div>
+
+@section Scripts {
+<script>
+  const doctor = document.getElementById('DoctorId'), date = document.getElementById('Date'), time = document.getElementById('Time');
+  async function loadSlots() {
+    if (!doctor.value || !date.value) return;
+    const wanted = time.dataset.selected || time.value;
+    const res = await fetch(`/Appointments/Slots?doctorId=${doctor.value}&date=${date.value}`);
+    const slots = await res.json();
+    time.innerHTML = slots.length
+      ? '<option value="">Select time</option>' + slots.map(s => `<option value="${s}">${s}</option>`).join('')
+      : '<option value="">No times available on this date</option>';
+    if (slots.includes(wanted)) time.value = wanted;
+    time.dataset.selected = '';
+  }
+  doctor.addEventListener('change', loadSlots);
+  date.addEventListener('change', loadSlots);
+  loadSlots();
+</script>
+}
